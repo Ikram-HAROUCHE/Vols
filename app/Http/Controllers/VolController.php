@@ -3,8 +3,10 @@ namespace App\Http\Controllers;
 
 use App\Models\CompagnieAerienne;
 use App\Models\Vol;
+use App\Mail\VolMail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Mail;
 
 class VolController extends Controller
 {
@@ -32,11 +34,17 @@ class VolController extends Controller
             'compagnie_id' => ['required', 'exists:compagnie_aeriennes,id'],
         ]);
 
-        Vol::create($validated);
+        $vol = Vol::create($validated);
+
+        // Envoyer Email
+        $vol->load('compagnie');
+
+        Mail::to('ikramharouche9@gmail.com')
+            ->send(new VolMail($vol));
 
         return redirect()
             ->route('vols.index')
-            ->with('success', 'Le vol a été ajouté avec succès.');
+            ->with('success', 'Le vol a été ajouté avec succès et un email a été envoyé.');
     }
 
     public function edit(Vol $vol)

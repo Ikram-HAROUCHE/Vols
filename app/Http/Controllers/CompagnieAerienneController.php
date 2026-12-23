@@ -2,8 +2,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CompagnieAerienne;
+use App\Mail\CompagnieMail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Mail;
 
 class CompagnieAerienneController extends Controller
 {
@@ -28,11 +30,15 @@ class CompagnieAerienneController extends Controller
             'description' => ['nullable', 'string'],
         ]);
 
-        CompagnieAerienne::create($validated);
+        $compagnie = CompagnieAerienne::create($validated);
+
+        // Envoyer Email
+        Mail::to('ikramharouche9@gmail.com')
+            ->send(new CompagnieMail($compagnie));
 
         return redirect()
             ->route('compagnies.index')
-            ->with('success', 'La compagnie aérienne a été ajoutée avec succès.');
+            ->with('success', 'La compagnie a été ajoutée avec succès et un email a été envoyé.');
     }
 
     public function edit(CompagnieAerienne $compagnie)
@@ -61,12 +67,12 @@ class CompagnieAerienneController extends Controller
 
     public function destroy(CompagnieAerienne $compagnie)
     {
-    $compagnie->vols()->delete();
+        $compagnie->vols()->delete();
 
-    $compagnie->delete();
+        $compagnie->delete();
 
-    return redirect()
-        ->route('compagnies.index')
-        ->with('success', 'La compagnie et ses vols associés ont été supprimés avec succès.');
-   }
+        return redirect()
+            ->route('compagnies.index')
+            ->with('success', 'La compagnie et ses vols associés ont été supprimés avec succès.');
+    }
 }
