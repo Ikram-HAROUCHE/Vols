@@ -98,5 +98,11 @@
                 </div>
             @endif
         </div>
+        <a href="{{ route('vols.pdf') }}"
+           class="btn btn-danger"
+           target="_blank">
+            <i class="fas fa-file-pdf"></i>
+            Exporter PDF
+        </a>
     </div>
 @endsection

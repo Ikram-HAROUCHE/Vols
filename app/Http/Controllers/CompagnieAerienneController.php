@@ -6,6 +6,7 @@ use App\Mail\CompagnieMail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CompagnieAerienneController extends Controller
 {
@@ -32,9 +33,8 @@ class CompagnieAerienneController extends Controller
 
         $compagnie = CompagnieAerienne::create($validated);
 
-        // Envoyer Email
         Mail::to('ikramharouche9@gmail.com')
-            ->send(new CompagnieMail($compagnie));
+        ->later(now()->addMinutes(5), new CompagnieMail($compagnie));
 
         return redirect()
             ->route('compagnies.index')
@@ -74,5 +74,17 @@ class CompagnieAerienneController extends Controller
         return redirect()
             ->route('compagnies.index')
             ->with('success', 'La compagnie et ses vols associés ont été supprimés avec succès.');
+    }
+
+    public function exportPDF()
+    {
+        $compagnies = CompagnieAerienne::withCount('vols')
+            ->has('vols', '>', 0)
+            ->orderBy('id', 'desc')
+            ->get();
+    
+        $pdf = Pdf::loadView('compagnies.pdf', compact('compagnies'));
+    
+        return $pdf->download('liste_compagnies.pdf');
     }
 }

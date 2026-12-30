@@ -7,6 +7,7 @@ use App\Mail\VolMail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class VolController extends Controller
 {
@@ -33,14 +34,12 @@ class VolController extends Controller
             'Destination' => ['required', 'string', 'max:100'],
             'compagnie_id' => ['required', 'exists:compagnie_aeriennes,id'],
         ]);
-
         $vol = Vol::create($validated);
 
-        // Envoyer Email
         $vol->load('compagnie');
 
         Mail::to('ikramharouche9@gmail.com')
-            ->send(new VolMail($vol));
+            ->later(now()->addMinutes(5), new VolMail($vol));
 
         return redirect()
             ->route('vols.index')
@@ -82,4 +81,17 @@ class VolController extends Controller
             ->route('vols.index')
             ->with('success', 'Le vol a été supprimé avec succès.');
     }
+
+    public function exportPDF()
+    {
+        $vols = Vol::with('compagnie')
+            ->orderBy('id', 'desc')
+            ->get();
+    
+        $pdf = Pdf::loadView('vols.pdf', compact('vols'));
+    
+        return $pdf->download('liste_vols.pdf');
+    }
 }
+
+ 

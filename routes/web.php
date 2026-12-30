@@ -9,6 +9,19 @@ Route::get('/', function () {
     return redirect()->route('vols.index');
 });
 
+Route::get('/hello-test', function () {
+    return 'Hello Laravel';
+});
+
+Route::get('/compagnies/export-pdf',
+    [CompagnieAerienneController::class, 'exportPDF']
+)->name('compagnies.pdf');
+
+Route::get('/vols/export-pdf',
+    [VolController::class, 'exportPDF']
+)->name('vols.pdf');
+
+
 
 Route::get('/compagnies', [CompagnieAerienneController::class, 'index'])
     ->name('compagnies.index');
@@ -28,6 +41,7 @@ Route::put('/compagnies/{compagnie}', [CompagnieAerienneController::class, 'upda
 Route::delete('/compagnies/{compagnie}', [CompagnieAerienneController::class, 'destroy'])
     ->name('compagnies.destroy');
 
+ 
 
 Route::get('/vols', [VolController::class, 'index'])
     ->name('vols.index');
