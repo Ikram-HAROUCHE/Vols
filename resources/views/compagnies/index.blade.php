@@ -24,7 +24,7 @@
 
         <div class="d-flex flex-wrap gap-2">
 
-            {{-- Exporter PDF --}}
+            {{-- Exporter toutes les compagnies en PDF --}}
             <a href="{{ route('compagnies.pdf') }}"
                class="btn btn-danger"
                target="_blank">
@@ -97,6 +97,14 @@
                                     <td class="pe-4 text-center">
 
                                         <div class="d-flex justify-content-center gap-2">
+
+                                            {{-- Fiche PDF individuelle --}}
+                                            <a href="{{ route('compagnies.fiche-pdf', $compagnie->id) }}"
+                                               class="btn btn-info btn-sm"
+                                               title="Voir la fiche PDF"
+                                               target="_blank">
+                                                <i class="bi bi-file-pdf"></i>
+                                            </a>
 
                                             {{-- Modifier --}}
                                             <a href="{{ route('compagnies.edit', $compagnie->id) }}"

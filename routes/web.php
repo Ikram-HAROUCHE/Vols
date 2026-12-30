@@ -9,9 +9,7 @@ Route::get('/', function () {
     return redirect()->route('vols.index');
 });
 
-Route::get('/hello-test', function () {
-    return 'Hello Laravel';
-});
+
 
 Route::get('/compagnies/export-pdf',
     [CompagnieAerienneController::class, 'exportPDF']
@@ -20,6 +18,10 @@ Route::get('/compagnies/export-pdf',
 Route::get('/vols/export-pdf',
     [VolController::class, 'exportPDF']
 )->name('vols.pdf');
+
+Route::get('/compagnies/{compagnie}/fiche-pdf',
+    [CompagnieAerienneController::class, 'fichePDF']
+)->name('compagnies.fiche-pdf');
 
 
 

@@ -34,7 +34,7 @@ class CompagnieAerienneController extends Controller
         $compagnie = CompagnieAerienne::create($validated);
 
         Mail::to('ikramharouche9@gmail.com')
-        ->later(now()->addMinutes(5), new CompagnieMail($compagnie));
+            ->later(now()->addMinutes(5), new CompagnieMail($compagnie));
 
         return redirect()
             ->route('compagnies.index')
@@ -82,9 +82,25 @@ class CompagnieAerienneController extends Controller
             ->has('vols', '>', 0)
             ->orderBy('id', 'desc')
             ->get();
-    
+
         $pdf = Pdf::loadView('compagnies.pdf', compact('compagnies'));
-    
+
         return $pdf->download('liste_compagnies.pdf');
     }
+
+
+    public function fichePDF(CompagnieAerienne $compagnie)
+    {
+        $compagnie->load('vols');
+
+        $pdf = Pdf::loadView(
+            'compagnies.fiche-pdf',
+            compact('compagnie')
+        );
+
+        return $pdf->download(
+            'fiche_compagnie_' . $compagnie->Nom . '.pdf'
+        );
+    }
 }
+    
